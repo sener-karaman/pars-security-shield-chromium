@@ -1,0 +1,283 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_appName__",
+  "version": "5.2.0",
+  "description": "__MSG_appDescription__",
+  "default_locale": "tr",
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "declarativeNetRequestWithHostAccess",
+    "scripting",
+    "tabs",
+    "webNavigation",
+    "webRequest",
+    "notifications",
+    "alarms",
+    "downloads",
+    "nativeMessaging"
+  ],
+  "optional_permissions": [
+    "management",
+    "bookmarks",
+    "topSites",
+    "tabGroups"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://easylist.to/*",
+    "https://urlhaus.abuse.ch/*",
+    "https://openphish.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/pause-check.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/cosmetic-engine.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/element-picker.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/heuristics.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "content/youtube-adblock.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*",
+        "https://mail.pars.com/*"
+      ],
+      "js": [
+        "content/email-scanner.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content/clipboard-hook.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content/clipboard-guard.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "rs_exceptions",
+        "enabled": true,
+        "path": "rules/exceptions.json"
+      },
+      {
+        "id": "rs_ads",
+        "enabled": true,
+        "path": "rules/ads.json"
+      },
+      {
+        "id": "rs_adult",
+        "enabled": true,
+        "path": "rules/adult.json"
+      },
+      {
+        "id": "rs_safesearch",
+        "enabled": true,
+        "path": "rules/safesearch.json"
+      },
+      {
+        "id": "rs_safesearch_mod",
+        "enabled": false,
+        "path": "rules/safesearch-mod.json"
+      },
+      {
+        "id": "rs_safesearch_host",
+        "enabled": true,
+        "path": "rules/safesearch-host.json"
+      },
+      {
+        "id": "rs_yt_restrict",
+        "enabled": true,
+        "path": "rules/yt-restrict.json"
+      },
+      {
+        "id": "rs_annoyances",
+        "enabled": true,
+        "path": "rules/annoyances.json"
+      },
+      {
+        "id": "rs_betting",
+        "enabled": true,
+        "path": "rules/betting.json"
+      },
+      {
+        "id": "rs_identity",
+        "enabled": true,
+        "path": "rules/identity.json"
+      },
+      {
+        "id": "rs_malware",
+        "enabled": true,
+        "path": "rules/malware.json"
+      },
+      {
+        "id": "rs_mining",
+        "enabled": true,
+        "path": "rules/mining.json"
+      },
+      {
+        "id": "rs_privacy",
+        "enabled": true,
+        "path": "rules/privacy.json"
+      },
+      {
+        "id": "rs_social",
+        "enabled": true,
+        "path": "rules/social.json"
+      },
+      {
+        "id": "rs_streaming",
+        "enabled": true,
+        "path": "rules/streaming.json"
+      },
+      {
+        "id": "rs_surveillance",
+        "enabled": true,
+        "path": "rules/surveillance.json"
+      },
+      {
+        "id": "rs_trackers",
+        "enabled": true,
+        "path": "rules/trackers.json"
+      },
+      {
+        "id": "rs_hosting_abuse",
+        "enabled": true,
+        "path": "rules/hosting-abuse.json"
+      },
+      {
+        "id": "rs_mega_ads",
+        "enabled": true,
+        "path": "filters/megalist_ads.json"
+      },
+      {
+        "id": "rs_mega_trackers",
+        "enabled": true,
+        "path": "filters/megalist_trackers.json"
+      },
+      {
+        "id": "rs_youtube_ads",
+        "enabled": true,
+        "path": "rules/youtube-ads.json"
+      },
+      {
+        "id": "rs_easylist",
+        "enabled": true,
+        "path": "rules/list-easylist.json"
+      },
+      {
+        "id": "rs_easyprivacy",
+        "enabled": true,
+        "path": "rules/list-easyprivacy.json"
+      },
+      {
+        "id": "rs_turkish",
+        "enabled": true,
+        "path": "rules/list-turkish.json"
+      },
+      {
+        "id": "rs_url_clean",
+        "enabled": true,
+        "path": "rules/url-clean.json"
+      }
+    ]
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "pages/options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/clipboard-hook.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}
