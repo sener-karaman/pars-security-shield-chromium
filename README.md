@@ -1,4 +1,5 @@
 # PARS Security Shield
+Bu sürüm, geliştirme sürecindedir.
 
 > Güçlü gizlilik koruması, reklam engelleyici, dosya tarama motoru ve yerel güvenlik ajanı.
 > Chrome MV3 uzantısı + Python yerel ajan — tamamı ücretsiz kaynaklarla.
@@ -8,84 +9,6 @@
 [![Manifest](https://img.shields.io/badge/manifest-v3-purple)](https://developer.chrome.com/docs/extensions/mv3/)
 [![Browsers](https://img.shields.io/badge/browsers-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Opera%20%7C%20Vivaldi%20%7C%20Firefox-informational)](#-tarayıcı-desteği)
 
-Bu sürüm, geliştirme sürecinde bildirilen **tüm sorunları** çözer ve **tüm özellik taleplerini** içerir.
-
----
-
-## ✅ Çözülen Sorunlar
-
-| Sorun | Çözüm |
-|---|---|
-| YouTube arama kırılıyordu | `content.js` / `cosmetic.js` içine güvenilir site listesi eklendi — YouTube, Google, Bing, Wikipedia vb. hiç dokunulmuyor |
-| Logo görünmüyordu | İkonlar `icons/` altında 16/48/128px, popup ve options'ta doğru yoldan referanslanıyor |
-| Toggle'lar çalışmıyordu | Her toggle artık `chrome.declarativeNetRequest.updateEnabledRulesets` ile gerçek ruleset açıp kapatıyor |
-| Google/Microsoft login bozuluyordu | `identity.json` **main_frame'i asla bloklamaz** — sadece 3. taraf sitelerin `sub_frame` (iframe) embed girişimini engeller |
-| RAM/CPU sürekli artıyordu | `background.js`: debounced stat batching (150ms), throttled badge (800ms), bounded `tabStats` Map (max 50 sekme). `cosmetic.js`: MutationObserver 250ms throttle |
-| JSON `rules.json` parse hatası | Tüm dosyalarda yorum satırları temizlendi, JSON.parse ile doğrulandı |
-
----
-
-## 📁 Proje Yapısı
-
-```
-pars-security-shield/
-├── background.js          # Service Worker — performans optimize edilmiş merkezi kontrol
-├── manifest.json           # Manifest v3
-├── .gitignore
-├── README.md
-│
-├── _locales/
-│   ├── tr/messages.json
-│   └── en/messages.json
-│
-├── content/
-│   ├── content.js          # Phishing + popup blocker + clickjacking (trusted-site listeli)
-│   ├── cosmetic-engine.js  # uBlock tarzı token tabanlı kozmetik filtre (EasyList/Türkçe)
-│   └── email-scanner.js    # Gmail/Outlook link tarayıcı
-│
-├── filters/                 # Derlenmiş kozmetik veriler + eski mega listeler
-│   ├── cosmetic-easylist.json / cosmetic-turkish.json / …
-│   ├── lists-meta.json          # liste sürümleri, lisanslar, sayılar
-│   ├── megalist_ads.json        # 434 kural
-│   └── megalist_trackers.json   # 362 kural
-│
-├── icons/
-│   ├── icon16.png / icon48.png / icon128.png
-│
-├── pages/
-│   ├── options.html         # Tam ayarlar paneli
-│   ├── options.js
-│   └── blocked.html         # Engelleme bilgi sayfası
-│
-├── popup/
-│   ├── popup.html           # Anlık sekme istatistiği + toggle paneli
-│   └── popup.js
-│
-├── tools/
-│   └── build-filters.py     # ABP/AdGuard listelerini DNR kurallarına derler
-│
-└── rules/
-    ├── exceptions.json      # İzin verilenler (priority 100) — 19
-    ├── ads.json              # 613
-    ├── adult.json            # 300
-    ├── annoyances.json       # 200 — Cookie banner/popup
-    ├── betting.json          # 75 — bahis/kumar
-    ├── identity.json         # 9 — 3. taraf auth embed (login'i bozmaz)
-    ├── malware.json          # 99 — drainer + sahte banka (priority:20) + phishing kit
-    ├── mining.json           # 209
-    ├── privacy.json          # 200 — GPC/DNT/fingerprint
-    ├── social.json           # 302 — IG, VK, Mail.ru, Pinterest, WhatsApp dahil
-    ├── streaming.json        # 197 — Netflix/Spotify/Disney+ tracker (servis bozulmaz)
-    ├── surveillance.json     # 33 — devlet gözetleme (RU/CN/İran/telecom)
-    ├── trackers.json         # 604 — analytics + CNAME cloaking
-    ├── hosting-abuse.json    # 80 — ücretsiz hosting kötüye kullanım
-    ├── list-easylist.json    # EasyList (derlenmiş) — 3.724 kural / 51K+ alan adı
-    ├── list-easyprivacy.json # EasyPrivacy (derlenmiş) — 9.030 kural / 47K+ alan adı
-    ├── list-turkish.json     # AdGuard Türkçe (derlenmiş) — 1.418 kural
-    ├── url-clean.json        # İzleme parametresi temizliği (DNR removeParams)
-    ├── safesearch.json / yt-restrict.json  # Güvenli Arama (kapatılamaz)
-    └── youtube-ads.json
-```
 
 **Toplam: 17.168 statik kural, 23 ruleset** — `requestDomains` gruplamasıyla **116.000+ ağ filtresi** (Chrome'un 30.000 garantili statik kural sınırının altında). Ek olarak **40.000+ kozmetik gizleme kuralı**.
 
@@ -170,24 +93,6 @@ python3 agent/pars_agent.py install <chromium-eklenti-kimliği> --firefox pars-s
 3. **Bounded tab memory** — `tabStats` en fazla 50 sekme tutar, dolunca en eski silinir (LRU)
 
 `cosmetic-engine.js` filtre verisini sayfaya **hiç yüklemez**: sayfadaki id/class token'larını toplayıp arka plana yollar, yalnız eşleşen seçiciler `insertCSS` ile eklenir (uBlock'un generic cosmetic yöntemi). MutationObserver yalnız `childList` izler ve 150ms'de bir toplu çalışır. Kozmetik veritabanı servis worker'da ~40ms'de yüklenir.
-
----
-
-## 🧱 Mimari
-
-```
-Tarayıcı katmanı (eklenti)            Sistem katmanı (yerel ajan)
-├── declarativeNetRequest             ├── klasör izleme + karantina
-│   116K+ ağ filtresi                 ├── fidye tuzağı (canary)
-├── kozmetik motor (40K kural)        ├── kalıcılık (autostart) denetimi
-├── dosya tarama motoru (scanner/)    ├── süreç denetimi
-│   hash + imza + statik analiz       ├── YARA / ClamAV / Defender
-├── pano koruması (ClickFix)          └── SQLite günlük + HTML rapor
-└── eklenti hijyeni                        ▲
-          │                                │
-          └──────── native messaging ──────┘
-                 (rules/sig-*.json ortak)
-```
 
 ---
 
