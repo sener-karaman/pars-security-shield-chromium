@@ -238,8 +238,8 @@ birine bir konsol penceresi açıyordu.
 
 ### 5.3.1 — Kopya siteler, canlı liste ve tek tıkla engelleme
 
-Kullanıcı bildirimi: engellenen bir sitenin başka uzantılı kopyası (`xhit.com` →
-`xhit.blog`) açılıyordu. Bu alan adı hiçbir kamu listesinde yok; çözüm üç katmanlı:
+Kullanıcı bildirimi: engellenen bir sitenin başka uzantılı kopyası (`abc.com` →
+`abc.blog`) açılıyordu. Bu alan adı hiçbir kamu listesinde yok; çözüm üç katmanlı:
 
 - **Liste 69.327 → 156.285 alan adı.** HaGeZi NSFW listesi (GPL-3.0, günde birkaç
   kez güncellenir) eklendi.
